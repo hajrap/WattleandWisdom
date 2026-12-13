@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en-AU">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calling an Azure Function App from APIM inbound policy | Wattle &amp; Wisdom</title>
+  <meta name="description"
+    content="Use Azure API Management send-request and set-body policies to call an Azure Function App and merge its response with the original API request body.">
+  <meta name="author" content="Hajra Parveen Akhtar">
+  <link rel="canonical" href="https://www.wattleandwisdom.com/apim-function-app.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wattle &amp; Wisdom">
+  <meta property="og:title" content="Calling an Azure Function App from APIM inbound policy">
+  <meta property="og:description"
+    content="Call a Function App during an APIM inbound request and combine the response with the original body.">
+  <meta property="og:url" content="https://www.wattleandwisdom.com/apim-function-app.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1F3A32">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="article-header">
+    <div class="wrap topbar">
+      <a class="brand" href="/" aria-label="Wattle &amp; Wisdom home">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M6 32 L18 18 L30 8 M18 18 L26 24 M12 25 L8 16" stroke="#9FC2B3" stroke-width="2" fill="none"
+            stroke-linecap="round" />
+          <circle cx="30" cy="8" r="4" fill="#F2B807" />
+          <circle cx="26" cy="24" r="3.5" fill="#F2B807" />
+          <circle cx="8" cy="16" r="3.5" fill="#F2B807" />
+          <circle cx="18" cy="18" r="2.5" fill="#F2B807" />
+        </svg>
+        <span>Wattle &amp; Wisdom</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#yarns">Tech Yarns</a>
+        <a href="/#speaking">Speaking</a>
+        <a href="/#about">About</a>
+        <a class="nav-cta" href="/#ask">Ask Lily</a>
+      </nav>
+    </div>
+    <div class="article-main">
+      <p class="eyebrow">Tech Yarns · Azure Integration</p>
+      <h1 class="article-title">Calling an Azure Function App from APIM inbound policy</h1>
+      <p class="article-meta">13 December 2026 · 6 min read</p>
+    </div>
+  </header>
+
+  <main id="main" class="article-main">
+    <a class="back-link" href="/#yarns">← Back to Tech Yarns</a>
+    <article class="article-body">
+      <p>
+        Azure API Management (APIM) can call an Azure Function App while processing an inbound request.
+        The Function App response can then be captured and added to the API request body before the request
+        reaches the backend.
+      </p>
+
+      <h2>Using <code>send-request</code></h2>
+      <p>
+        The <code>send-request</code> policy sends a request to a specified URL and waits for the configured
+        timeout. It does not have to use the original request; <code>mode="new"</code> creates a separate request,
+        while <code>mode="copy"</code> copies the current request headers and body.
+      </p>
+
+      <pre><code>&lt;send-request mode="new | copy"
+               response-variable-name="variableName"
+               timeout="60"
+               ignore-error="false | true"&gt;
+  &lt;set-url&gt;request URL&lt;/set-url&gt;
+  &lt;set-method&gt;POST&lt;/set-method&gt;
+  &lt;set-header name="header-name" exists-action="override"&gt;
+    &lt;value&gt;header-value&lt;/value&gt;
+  &lt;/set-header&gt;
+  &lt;set-body&gt;request body&lt;/set-body&gt;
+  &lt;authentication-certificate thumbprint="thumbprint" /&gt;
+  &lt;proxy&gt;proxy settings&lt;/proxy&gt;
+&lt;/send-request&gt;</code></pre>
+
+      <h3>Key attributes</h3>
+      <ol>
+        <li><strong>mode</strong>: Use <code>new</code> for a separate request or <code>copy</code> for the current request headers and body.</li>
+        <li><strong>response-variable-name</strong>: The name of the context variable that stores the response object.</li>
+        <li><strong>timeout</strong>: Maximum time, in seconds, that APIM waits before the call fails.</li>
+        <li><strong>ignore-error</strong>: If <code>true</code>, failures are ignored and the response variable contains a null value.</li>
+      </ol>
+
+      <h2>Call an Azure Function App</h2>
+      <p>
+        The following example calls a Function App in the inbound policy. The Function host key is supplied
+        in the request body, and the response object is stored in a variable named <code>response</code>.
+        Named values can be used for values that should be managed in APIM rather than embedded directly in policy XML.
+      </p>
+
+      <pre><code>&lt;send-request mode="new"
+               response-variable-name="response"
+               timeout="60"
+               ignore-error="true"&gt;
+  &lt;set-url&gt;https://func-dev-integration.azurewebsites.net/api/GenerateSecrets&lt;/set-url&gt;
+  &lt;set-method&gt;POST&lt;/set-method&gt;
+  &lt;set-header name="Content-Type" exists-action="override"&gt;
+    &lt;value&gt;text/plain; charset=utf-8&lt;/value&gt;
+  &lt;/set-header&gt;
+  &lt;set-body template="none"&gt;@("{{func-hostkey}}")&lt;/set-body&gt;
+&lt;/send-request&gt;</code></pre>
+
+      <p>
+        After the call, use a <code>choose</code> policy to inspect the response status code. When it is
+        <code>200</code>, the response body is placed in the <code>funcResponse</code> variable.
+      </p>
+
+      <pre><code>&lt;choose&gt;
+  &lt;when condition="@(((IResponse)context.Variables["response"]).StatusCode == 200)"&gt;
+    &lt;set-variable name="funcResponse"
+                  value="@(((IResponse)context.Variables["response"]).Body.As&lt;string&gt;())" /&gt;
+  &lt;/when&gt;
+  &lt;otherwise&gt;
+    &lt;set-variable name="funcResponse" value="@("")" /&gt;
+  &lt;/otherwise&gt;
+&lt;/choose&gt;</code></pre>
+
+      <h2>Combine the Function response with the input body</h2>
+      <p>
+        The <code>set-body</code> policy can replace the inbound request body with a JSON object containing
+        both the Function App response and the body originally sent to the API.
+      </p>
+
+      <pre><code>&lt;policies&gt;
+  &lt;inbound&gt;
+    &lt;base /&gt;
+    &lt;set-body template="none"&gt;@(
+      new JObject(
+        new JProperty(
+          "funcResponse",
+          JsonConvert.DeserializeObject((string)context.Variables["funcResponse"])
+        ),
+        new JProperty(
+          "inputBody",
+          JsonConvert.DeserializeObject(
+            context.Request.Body.As&lt;string&gt;(preserveContent: true)
+          )
+        )
+      ).ToString()
+    )&lt;/set-body&gt;
+  &lt;/inbound&gt;
+  &lt;backend&gt;
+    &lt;base /&gt;
+  &lt;/backend&gt;
+  &lt;outbound&gt;
+    &lt;base /&gt;
+  &lt;/outbound&gt;
+  &lt;on-error&gt;
+    &lt;base /&gt;
+  &lt;/on-error&gt;
+&lt;/policies&gt;</code></pre>
+
+      <div class="callout">
+        <p>
+          <strong>Why <code>preserveContent: true</code>?</strong>
+          It keeps the original request body available after APIM reads it for processing, so it can still be
+          merged into the new body.
+        </p>
+      </div>
+
+      <h2>Before using in production</h2>
+      <ul>
+        <li>Store secrets and host keys in APIM named values or Azure Key Vault.</li>
+        <li>Validate and type-check the Function App response before adding it to the backend payload.</li>
+        <li>Set appropriate timeouts and handle failure responses deliberately.</li>
+        <li>Consider authentication between APIM and the Function App rather than relying on a shared host key in the body.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Wattle &amp; Wisdom · Hajra Parveen Akhtar · Melbourne, Australia</span>
+      <span>Cloud, AI &amp; integration, shared over a good yarn.</span>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+
+</html>
