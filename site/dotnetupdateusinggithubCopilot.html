@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en-AU">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modernising .NET Applications for .NET 10 | Wattle &amp; Wisdom</title>
+  <meta name="description"
+    content="Lessons from upgrading a real Azure Functions solution and its test frameworks from .NET 8 to .NET 10.">
+  <meta name="author" content="Hajra Parveen Akhtar">
+  <link rel="canonical" href="https://www.wattleandwisdom.com/dotnetupdateusinggithubCopilot.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wattle &amp; Wisdom">
+  <meta property="og:title" content="Modernising .NET Applications for .NET 10">
+  <meta property="og:description"
+    content="Lessons from upgrading a real Azure Functions solution and its test frameworks from .NET 8 to .NET 10.">
+  <meta property="og:url" content="https://www.wattleandwisdom.com/dotnetupdateusinggithubCopilot.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1F3A32">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="article-header">
+    <div class="wrap topbar">
+      <a class="brand" href="/" aria-label="Wattle &amp; Wisdom home">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M6 32 L18 18 L30 8 M18 18 L26 24 M12 25 L8 16" stroke="#9FC2B3" stroke-width="2" fill="none"
+            stroke-linecap="round" />
+          <circle cx="30" cy="8" r="4" fill="#F2B807" />
+          <circle cx="26" cy="24" r="3.5" fill="#F2B807" />
+          <circle cx="8" cy="16" r="3.5" fill="#F2B807" />
+          <circle cx="18" cy="18" r="2.5" fill="#F2B807" />
+        </svg>
+        <span>Wattle &amp; Wisdom</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#yarns">Tech Yarns</a>
+        <a href="/#speaking">Speaking</a>
+        <a href="/#about">About</a>
+        <a class="nav-cta" href="/#ask">Ask Lily</a>
+      </nav>
+    </div>
+    <div class="article-main">
+      <p class="eyebrow">Tech Yarns · .NET Modernisation</p>
+      <h1 class="article-title">Modernising .NET Applications for .NET 10</h1>
+      <p class="article-meta">14 December 2026 · 10 min read</p>
+    </div>
+  </header>
+
+  <main id="main" class="article-main">
+    <a class="back-link" href="/#yarns">← Back to Tech Yarns</a>
+    <article class="article-body">
+      <h2>Upgrading a real Azure Functions solution from .NET 8 to .NET 10: what actually broke</h2>
+      <h3>Introduction</h3>
+      <p>
+        When Microsoft marketing demonstrates that a single keyword like "migrate" can modernize an application, it
+        often showcases relatively straightforward scenarios. In reality, enterprise applications are rarely that
+        simple. Complex Azure Function solutions typically depend on numerous third-party libraries, custom
+        frameworks, legacy components, and extensive test suites that cannot be upgraded with a single command.
+        This guide is drawn from a real migration of an Azure Function App and its test frameworks. Retargeting a
+        <code>.csproj</code> from <code>net8.0</code> to <code>net10.0</code> is only the first step.
+      </p>
+
+      <h2>Tooling</h2>
+      <h3>Microsoft tools and development environment</h3>
+      <p>
+        Visual Studio 2026 / latest preview gives you .NET 10 SDK support, built-in Upgrade Assistant integration,
+        NuGet management, and compatibility checks. Full IDE support currently lives in VS 2026, which may mean
+        upgrading your environment. Older Visual Studio 2022 cannot target <code>net10.0</code>; you need VS 2026,
+        a recent VS Code C# extension, or Rider 2025.3+.
+      </p>
+      <p><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank" rel="noopener noreferrer">Download the .NET 10 SDK</a></p>
+
+      <h3>Migration assistants</h3>
+      <p>
+        Microsoft offers two tools that automate parts of the migration by flagging compatibility issues, suggesting
+        code changes, and recommending package upgrades:
+      </p>
+      <ul>
+        <li><strong>GitHub Copilot app modernization:</strong> with targeted prompts, Copilot identifies upgrade requirements, refactors code, and updates dependencies for .NET 10.</li>
+        <li><strong>.NET Upgrade Assistant:</strong> analyzes the app, identifies compatibility issues, updates project config, and recommends compatible package upgrades. Available as a NuGet package.</li>
+      </ul>
+      <p>
+        To get the best results, use the Upgrade Assistant early, assess each project individually, and combine its
+        recommendations with thorough testing and code review before deployment.
+      </p>
+
+      <h3>Diagnostic commands</h3>
+      <pre><code>dotnet --list-sdks
+dotnet list package --vulnerable
+dotnet list package --outdated</code></pre>
+
+      <section class="article-phase" aria-labelledby="phase-1">
+        <h2 id="phase-1">Phase 1: Assessment and planning</h2>
+        <h3>1. Inventory your solution</h3>
+        <p>
+          Identify every moving part from Function Apps, shared libraries, APIs, integration projects, test projects,
+          pipelines, and third-party packages, then build a dependency matrix:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Component</th><th scope="col">Current</th><th scope="col">Target</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">.NET</th><td>8</td><td>10</td></tr>
+              <tr><th scope="row">Azure Functions SDK</th><td>Existing</td><td>Latest supported</td></tr>
+              <tr><th scope="row">Polly</th><td>v8</td><td>v9</td></tr>
+              <tr><th scope="row">Refit</th><td>Existing</td><td>13.x</td></tr>
+              <tr><th scope="row">SpecFlow</th><td>Existing</td><td>Reqnroll</td></tr>
+              <tr><th scope="row">xUnit / NUnit</th><td>Existing</td><td>Latest</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Review package compatibility</h3>
+        <p>
+          Before upgrading anything, read release notes, check breaking changes, verify <code>net10.0</code> support,
+          and validate transitive dependencies. Some things worth checking up front because they can block the
+          migration entirely:
+        </p>
+        <ul>
+          <li><strong>EF Core 10:</strong> confirm your DB provider (Npgsql, Pomelo MySQL, etc.) ships a <code>net10.0</code>-compatible release. At launch some hadn't, which stops a migration cold. EF Core 10 also changed behavior around dynamic conditional bulk deletes.</li>
+          <li><strong>System.Linq.Async:</strong> effectively replaced by the built-in <code>System.Linq.AsyncEnumerable</code>. Remove the package and fix usages like <code>SelectAwait</code>.</li>
+          <li><strong>Source generators:</strong> non-incremental source generators are obsoleted and must be rewritten as incremental generators.</li>
+          <li><strong>Minimal API OpenAPI generation:</strong> has real breaking changes that deprecated methods and altered default document generation.</li>
+        </ul>
+        <aside class="callout callout-warning">
+          <p><strong>Common challenge:</strong> A package may compile successfully but behave differently at runtime. Compilation is not validation.</p>
+        </aside>
+
+        <h3>3. Create a rollback strategy</h3>
+        <p>
+          Define your rollback procedure, retain previous deployment artifacts, and back up configuration, Function
+          Keys and App Settings in particular. Never start an upgrade without a rollback plan.
+        </p>
+      </section>
+
+      <section class="article-phase" aria-labelledby="phase-2">
+        <h2 id="phase-2">Phase 2: Environment preparation</h2>
+        <h3>4. Validate development environments</h3>
+        <p>
+          Before touching code, verify your Visual Studio version, .NET 10 SDK, Azure CLI, Git config, and local
+          certificates. Run <code>dotnet --list-sdks</code> and confirm the required SDK is present.
+        </p>
+        <h3>5. Validate access and authentication</h3>
+        <p>
+          Confirm access to Azure subscriptions, Key Vaults, APIM, Storage Accounts, and Managed Identities. This
+          step alone saves hours spent troubleshooting what looks like a framework issue but is really a permissions
+          issue.
+        </p>
+        <h3>6. Baseline current behavior</h3>
+        <p>
+          Capture existing Application Insights logs, API response times, function execution metrics, and integration
+          test results. These baselines are how you'll recognize a regression after migration.
+        </p>
+      </section>
+
+      <section class="article-phase" aria-labelledby="phase-3">
+        <h2 id="phase-3">Phase 3: Upgrade implementation</h2>
+        <h3>7. Upgrade project files</h3>
+        <p>The retarget is exactly what you'd expect:</p>
+        <pre><code>&lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+&lt;LangVersion&gt;latest&lt;/LangVersion&gt;</code></pre>
+        <p>
+          If you still ship libraries that .NET 8 consumers depend on, multi-target rather than cutting them off,
+          then run <code>dotnet restore</code>:
+        </p>
+        <pre><code>&lt;TargetFrameworks&gt;net8.0;net10.0&lt;/TargetFrameworks&gt;</code></pre>
+
+        <h3>8. Upgrade NuGet packages incrementally</h3>
+        <p>
+          Do not upgrade everything at once. The reliable sequence: upgrade the framework → build → fix compilation
+          → upgrade supporting packages → build again. This keeps troubleshooting tractable.
+        </p>
+        <p>
+          Kill version-mismatch errors with Central Package Management. The single most repetitive class of error was
+          version conflicts across projects. A <code>Directory.Packages.props</code> at the solution root pins every
+          package once:
+        </p>
+        <pre><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageVersion Include="Refit" Version="13.1.0" /&gt;
+    &lt;PackageVersion Include="Azure.Identity" Version="1.x.x" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+        <p>
+          Sequence this after the framework upgrade settles, so CPM isn't reconciling versions against a moving
+          target framework.
+        </p>
+
+        <aside class="callout">
+          <h3>From the trenches: Refit 13.x tightens nullability</h3>
+          <p>If you use Refit for typed HTTP clients, three specifics bit during this upgrade.</p>
+          <ol>
+            <li>
+              <strong><code>ApiException.Content</code> moved.</strong> It lives on the concrete
+              <code>ApiException</code>, not the <code>ApiExceptionBase</code> type that
+              <code>apiResponse.Error</code> is declared as. Pattern-match down:
+              <pre><code>var responseContent =
+    apiResponse.Content ??
+    (apiResponse.Error as ApiException)?.Content ??
+    "{}";</code></pre>
+              At runtime Error almost always is an ApiException, so the cast succeeds; otherwise it yields null and
+              falls through to "{}" safely.
+            </li>
+            <li>
+              <strong><code>StatusCode</code> may now be nullable.</strong> With nullable-warnings-as-errors on,
+              casting <code>HttpStatusCode?</code> straight to <code>int</code> trips CS8629. In error-handling code
+              a safe default beats a null-forgiving assertion:
+              <pre><code>StatusCode = (int)(apiResponse.StatusCode ?? HttpStatusCode.InternalServerError)</code></pre>
+            </li>
+            <li>
+              <strong>Target frameworks:</strong> Refit 13.x dropped <code>netstandard2.0</code>/<code>netstandard2.1</code>
+              but fully supports both <code>net8.0</code> and <code>net10.0</code> - no downgrade needed. Only worry
+              if a different project still targets <code>net462</code> or a <code>netstandard2.x</code> library that
+              depends on Refit.
+            </li>
+          </ol>
+        </aside>
+
+        <aside class="callout callout-tip">
+          <p>
+            <strong>Tip:</strong> Turn on
+            <code>&lt;WarningsAsErrors&gt;nullable&lt;/WarningsAsErrors&gt;</code> temporarily during the upgrade -
+            it forces nullability and obsolete-API issues to surface at build time instead of failing quietly at
+            runtime. Unrelated analyzer style warnings (e.g. Roslynator's RCS1203) won't fail the build unless you
+            opt them in.
+          </p>
+        </aside>
+
+        <h3>9. Review dependency injection registrations</h3>
+        <p>
+          Framework and package changes can quietly affect scoped, singleton, and transient lifetimes. Watch for
+          lifetime-mismatch errors, null DI exceptions, and startup configuration failures. Validate every
+          registration.
+        </p>
+
+        <h3>10. Migrate unsupported frameworks from SpecFlow to Reqnroll</h3>
+        <p>
+          SpecFlow is discontinued; Reqnroll is the community successor and deliberately kept the same API surface,
+          so the migration is mostly mechanical. Swap the packages:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Remove</th><th scope="col">Add</th></tr></thead>
+            <tbody>
+              <tr><td>SpecFlow</td><td>Reqnroll</td></tr>
+              <tr><td>SpecFlow.NUnit</td><td>Reqnroll.NUnit</td></tr>
+              <tr><td>SpecFlow.xUnit</td><td>Reqnroll.xUnit</td></tr>
+              <tr><td>SpecFlow.MsTest</td><td>Reqnroll.MsTest</td></tr>
+              <tr><td>SpecFlow.Tools.MsBuild.Generation</td><td>Not needed; Reqnroll generates code-behind differently</td></tr>
+              <tr><td>SpecFlow.Plus.LivingDocPlugin</td><td>Reqnroll.Plus.LivingDocPlugin</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Then make a solution-wide using swap:</p>
+        <pre><code>// Before
+using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Assist;
+
+// After
+using Reqnroll;
+using Reqnroll.Assist;</code></pre>
+        <p>
+          Because Reqnroll kept the attribute and context names identical
+          (<code>[Binding]</code>, <code>[Given]</code>, <code>[When]</code>, <code>[Then]</code>,
+          <code>ScenarioContext</code>, <code>FeatureContext</code>), step-definition bodies don't change, only the
+          using statements. Rename <code>specflow.json</code> to <code>reqnroll.json</code>, delete stale
+          <code>*.feature.cs</code> code-behind so Reqnroll regenerates it, and run the full regression suite.
+          Note SpecFlow+Runner has no drop-in replacement, so you move to plain <code>dotnet test</code>, which
+          Reqnroll integrates with natively. Modernizing an outdated framework during the upgrade reduces future
+          technical debt.
+        </p>
+      </section>
+
+      <section class="article-phase" aria-labelledby="phase-4">
+        <h2 id="phase-4">Phase 4: Testing</h2>
+        <h3>11. Execute unit tests</h3>
+        <pre><code>dotnet test</code></pre>
+        <p>
+          Address compilation failures, breaking API changes, and package compatibility issues. Do not proceed while
+          unit tests are failing.
+        </p>
+        <h3>12. Execute integration tests</h3>
+        <p>
+          Integration testing is where upgrade issues most often surface. Validate Azure Functions, APIM integrations,
+          Key Vault access, external APIs, Service Bus, and Storage Accounts, focusing on end-to-end scenarios rather
+          than isolated components.
+        </p>
+        <h3>13. Validate retry and resilience policies</h3>
+        <p>
+          Package upgrades - especially Polly v8 → v9 - can change retry behavior, timeout handling, and circuit
+          breakers. Test transient failures, network interruptions, and downstream API failures. Verify resilience
+          separately from functionality.
+        </p>
+      </section>
+
+      <section class="article-phase" aria-labelledby="phase-5">
+        <h2 id="phase-5">Phase 5: Deployment</h2>
+        <h3>14. Validate Azure DevOps pipelines</h3>
+        <p>Ensure build agents have the .NET 10 SDK, required tooling, and updated feeds. A typical task:</p>
+        <pre><code>- task: UseDotNet@2
+  inputs:
+    version: '10.x'</code></pre>
+        <p>Many deployment failures happen simply because build agents are still on an older SDK.</p>
+      </section>
+
+      <section class="article-phase" aria-labelledby="phase-6">
+        <h2 id="phase-6">Phase 6: Post-deployment validation</h2>
+        <h3>16. Validate Function Keys</h3>
+        <p>
+          A recurring lesson: Function App authentication should always be revalidated after deployment. Unexpected
+          auth issues occur even when the deployment itself succeeds. Verify Function Keys, Host Keys, APIM
+          subscriptions, and authentication settings.
+        </p>
+        <h3>17. Validate configuration</h3>
+        <p>
+          Confirm nothing was altered during deployment: App Settings, connection strings, Managed Identities, Key
+          Vault references, certificates, and environment variables.
+        </p>
+        <h3>18. Monitor Application Insights</h3>
+        <p>
+          Watch failed requests, dependency failures, exceptions, and performance regressions closely during the
+          initial period after deployment, comparing against your Phase 2 baselines.
+        </p>
+      </section>
+
+      <section class="article-phase" aria-labelledby="article-conclusion">
+        <h2 id="article-conclusion">Conclusion</h2>
+        <p>
+          The most important lesson: treat the upgrade as an application ecosystem upgrade rather than a simple
+          framework upgrade.
+        </p>
+        <p>
+          Cross-check anything unexpected against the official breaking-changes list at
+          <a href="https://learn.microsoft.com/dotnet/core/compatibility/10" target="_blank"
+            rel="noopener noreferrer">learn.microsoft.com/dotnet/core/compatibility/10</a>.
+        </p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Wattle &amp; Wisdom · Hajra Parveen Akhtar · Melbourne, Australia</span>
+      <span>Cloud, AI &amp; integration, shared over a good yarn.</span>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+
+</html>
