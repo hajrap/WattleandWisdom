@@ -46,7 +46,6 @@
         <a href="#musings">Musings</a>
         <a href="#speaking">Speaking</a>
         <a href="#about">About</a>
-        <a class="nav-cta" href="#ask">Ask Lily</a>
       </nav>
     </div>
 
@@ -61,32 +60,6 @@
           <a class="btn btn-ghost" href="#speaking">Invite me to speak</a>
         </div>
       </div>
-
-      <section id="ask" class="ask" aria-labelledby="ask-title">
-        <div class="ask-head">
-          <div class="avatar" aria-hidden="true">H</div>
-          <div>
-            <h2 id="ask-title" class="ask-title">Ask Lily</h2>
-            <div class="ask-sub">AI assistant, here to answer questions based on articles, talks, and shared insights.</div>
-          </div>
-        </div>
-        <div id="ask-log" class="ask-log" role="log" aria-live="polite">
-          <div class="msg msg-bot">G'day! I'm Lily, your AI assistant. Ask me anything about Azure Integration, AI or
-            Hajra's talks, and I'll answer from her articles.</div>
-        </div>
-        <div class="ask-chips" id="ask-chips">
-          <button type="button" class="chip">How do I handle retries in Logic Apps?</button>
-          <button type="button" class="chip">Where should I start with Azure AI?</button>
-          <button type="button" class="chip">Is Hajra available to speak?</button>
-        </div>
-        <form class="ask-form" id="ask-form">
-          <label for="ask-input" class="sr-only">Ask a question</label>
-          <input id="ask-input" name="q" autocomplete="off" maxlength="500"
-            placeholder="Ask about Azure Integration or AI…">
-          <button type="submit" class="btn btn-green">Ask</button>
-        </form>
-        <p class="ask-note">AI-generated answers based on content. Double-check before using in production.</p>
-      </section>
     </div>
   </header>
 
@@ -112,6 +85,12 @@
           <h3>Modernising .NET Applications for .NET 10</h3>
           <p>Lessons from upgrading a real Azure Functions solution and its test frameworks from .NET 8 to .NET 10.</p>
           <span class="meta">14 December 2026 · 10 min read</span>
+        </a>
+        <a class="card" href="/azure-vnet-integration.html">
+          <span class="tag">Azure Networking</span>
+          <h3>Power Platform VNet integration</h3>
+          <p>Connect supported Power Platform workloads to private Azure services with delegated subnets, enterprise policies, and private endpoints.</p>
+          <span class="meta">14 December 2026 · 5 min read</span>
         </a>
       </div>
     </section>
@@ -186,13 +165,13 @@
           <a href="mailto:hello@wattleandwisdom.com">hello@wattleandwisdom.com</a>
         </div>
       </div>
-      <form class="newsletter" id="newsletter">
+      <form class="newsletter" id="newsletter" data-api-base-url="">
         <h3>Get new yarns by email</h3>
-        <p>One short email when a new article drops. No spam, unsubscribe any time.</p>
+        <p>Occasional updates when a new article is published. Confirm your email to subscribe.</p>
         <label for="nl-email">Email address</label>
         <input id="nl-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
         <button type="submit" class="btn btn-green">Subscribe</button>
-        <div class="form-msg" id="nl-msg" role="status"></div>
+        <div class="form-msg" id="nl-msg" role="status" aria-live="polite" aria-atomic="true"></div>
       </form>
     </section>
   </main>

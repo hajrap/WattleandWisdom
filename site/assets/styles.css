@@ -52,33 +52,13 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
 .nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .nav a { color: var(--ground); text-decoration: none; padding: 12px 14px; font-size: 15px; border-radius: 999px; }
 .nav a:hover { background: rgba(255,255,255,.08); }
-.nav a.nav-cta { background: var(--gold); color: var(--ink); font-weight: 600; padding-inline: 18px; margin-left: 6px; }
 
 .hero-grid { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; padding-block: 56px 72px; }
-.hero-copy { flex: 999 1 480px; min-width: 0; padding-top: 24px; }
+.hero-copy { flex: 1 1 680px; max-width: 800px; min-width: 0; padding-top: 24px; }
 .hero-copy .eyebrow { color: var(--gold); margin-bottom: 16px; }
 .hero h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.05; }
 .hero-lead { margin: 24px 0 0; font-size: 19px; line-height: 1.6; color: var(--on-green); max-width: 560px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-
-/* Ask Hajra */
-.ask { flex: 1 1 400px; min-width: 0; background: var(--ground); color: var(--ink); border-radius: 20px; overflow: hidden; box-shadow: 0 24px 48px rgba(0,0,0,.25); }
-.ask-head { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 12px; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: var(--gold); display: grid; place-items: center; font-family: var(--display); font-weight: 700; }
-.ask-title { font-weight: 600; font-size: 16px; }
-.ask-sub { font-size: 13px; color: var(--muted); }
-.ask-log { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; height: 300px; overflow-y: auto; }
-.msg { max-width: 90%; padding: 10px 14px; font-size: 14px; line-height: 1.5; border-radius: 14px; white-space: pre-line; }
-.msg-bot { align-self: flex-start; background: var(--mint); border-bottom-left-radius: 4px; }
-.msg-me { align-self: flex-end; max-width: 85%; background: var(--green); color: var(--ground); border-bottom-right-radius: 4px; }
-.msg-typing { color: var(--muted); font-style: italic; }
-.ask-chips { padding: 0 22px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 1px solid var(--mint-line); background: var(--mint); color: var(--green); border-radius: 999px; padding: 10px 14px; font-size: 13px; font-family: inherit; cursor: pointer; min-height: 40px; }
-.chip:hover { background: #E2EDE8; }
-.ask-form { padding: 12px 22px 18px; display: flex; gap: 8px; border-top: 1px solid var(--line); }
-.ask-form input { flex: 1; min-width: 0; border: 1px solid #C9D3CE; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-family: inherit; background: #fff; }
-.ask-form button { border-radius: 12px; min-height: 46px; padding: 0 18px; }
-.ask-note { margin: 0; padding: 0 22px 16px; font-size: 12px; color: var(--muted); }
 
 /* Sections */
 .section { padding-block: 40px; }
