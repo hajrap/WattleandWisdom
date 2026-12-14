@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en-AU">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power Platform VNet integration for private Azure access | Wattle &amp; Wisdom</title>
+  <meta name="description"
+    content="Configure Power Platform VNet support and connect supported workloads to private Azure resources using delegated subnets, enterprise policies, private endpoints, and DNS.">
+  <meta name="author" content="Hajra Parveen Akhtar">
+  <link rel="canonical" href="https://www.wattleandwisdom.com/azure-vnet-integration.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wattle &amp; Wisdom">
+  <meta property="og:title" content="Power Platform VNet integration for private Azure access">
+  <meta property="og:description"
+    content="A practical guide to Power Platform VNet support, enterprise policies, private endpoints, and DNS.">
+  <meta property="og:url" content="https://www.wattleandwisdom.com/azure-vnet-integration.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1F3A32">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="article-header">
+    <div class="wrap topbar">
+      <a class="brand" href="/" aria-label="Wattle &amp; Wisdom home">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M6 32 L18 18 L30 8 M18 18 L26 24 M12 25 L8 16" stroke="#9FC2B3" stroke-width="2" fill="none"
+            stroke-linecap="round" />
+          <circle cx="30" cy="8" r="4" fill="#F2B807" />
+          <circle cx="26" cy="24" r="3.5" fill="#F2B807" />
+          <circle cx="8" cy="16" r="3.5" fill="#F2B807" />
+          <circle cx="18" cy="18" r="2.5" fill="#F2B807" />
+        </svg>
+        <span>Wattle &amp; Wisdom</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#yarns">Tech Yarns</a>
+        <a href="/#musings">Musings</a>
+        <a href="/#speaking">Speaking</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+    <div class="article-main">
+      <p class="eyebrow">Tech Yarns · Power Platform</p>
+      <h1 class="article-title">Power Platform VNet integration for private Azure access</h1>
+      <p class="article-meta">14 December 2026 · 5 min read</p>
+    </div>
+  </header>
+
+  <main id="main" class="article-main">
+    <a class="back-link" href="/#yarns">← Back to Tech Yarns</a>
+    <article class="article-body">
+      <p>
+        Power Platform VNet support lets supported workloads access resources through a customer-managed virtual
+        network. It can be used to connect to private Azure services such as Azure Functions, Logic Apps, Service
+        Bus, and Storage, when the workload and service are configured for private connectivity.
+      </p>
+      <p>
+        A private connection usually involves more than one networking feature: Power Platform VNet support provides
+        access from the Power Platform environment into the network, while a private endpoint gives an Azure service
+        a private address in that network.
+      </p>
+
+      <div class="callout callout-tip">
+        <p>
+          <strong>Keep the traffic directions clear.</strong>
+          Power Platform VNet support provides network access for supported Power Platform workloads. A Function
+          App's VNet Integration is for the app's outbound connections. A Function App Private Endpoint is used
+          when clients need private inbound access to the app.
+        </p>
+      </div>
+
+      <h2>Before you begin</h2>
+      <ul>
+        <li>Confirm that the Power Platform workload, environment, and Azure regions support the VNet scenario you need.</li>
+        <li>Prepare an Azure virtual network and a dedicated subnet for Power Platform subnet delegation.</li>
+        <li>Ensure the account configuring the network has the required permissions, such as Network Contributor where applicable.</li>
+        <li>Decide which Azure services need private endpoints and plan their DNS zones and network rules.</li>
+      </ul>
+
+      <h2>Configure the Azure network</h2>
+      <ol>
+        <li>
+          <strong>Register the subscription.</strong>
+          Use Microsoft's <code>SetupSubscriptionForPowerPlatform.ps1</code> script to register the Azure subscription
+          for Power Platform VNet support.
+        </li>
+        <li>
+          <strong>Create and delegate a subnet.</strong>
+          Set aside a dedicated subnet in the virtual network and use
+          <code>SetupVnetForSubnetDelegation.ps1</code> to delegate it to
+          <code>Microsoft.PowerPlatform/enterprisePolicies</code>.
+        </li>
+        <li>
+          <strong>Create an enterprise policy.</strong>
+          In the Azure portal, create a Virtual Network Enterprise Policy and associate it with the delegated subnet.
+        </li>
+        <li>
+          <strong>Configure any paired network.</strong>
+          If your setup script supports a second VNet and you are not using one, follow its instructions for leaving
+          the second VNet fields empty or entering <code>NA</code>.
+        </li>
+      </ol>
+
+      <h2>Assign the policy to a Power Platform environment</h2>
+      <ol>
+        <li>Sign in to the Power Platform admin center and open <strong>Security</strong>.</li>
+        <li>Open <strong>Data and privacy</strong> and enable Managed Environment if required for your scenario.</li>
+        <li>Open <strong>Azure Virtual Network policies</strong> from the data protection and privacy settings.</li>
+        <li>Select the environment and its enterprise policy, then save the assignment.</li>
+      </ol>
+
+      <h2>Connect an Azure Function privately</h2>
+      <p>
+        To let a supported Power Platform workload call a Function App privately, configure a Private Endpoint for
+        the Function App and ensure the Power Platform-connected network can resolve its private address.
+      </p>
+      <ul>
+        <li>
+          <strong>Private Endpoint:</strong>
+          Place the Function App's private endpoint in an appropriate subnet and configure the app's public network
+          access according to your security requirements.
+        </li>
+        <li>
+          <strong>Private DNS:</strong>
+          Configure the <code>privatelink.azurewebsites.net</code> private DNS zone and link it to the relevant VNet
+          so the Function App hostname resolves to its private address from the calling workload.
+        </li>
+        <li>
+          <strong>Network rules:</strong>
+          Review network security groups, routing, and firewall rules. Allow the required application traffic—commonly
+          HTTPS on port 443—between the relevant network paths.
+        </li>
+      </ul>
+
+      <h3>When the Function App also needs outbound VNet access</h3>
+      <p>
+        If the Function App itself must reach private dependencies, configure App Service VNet Integration separately
+        and use a hosting plan that supports the required integration mode. Route all outbound traffic through the
+        VNet only when your architecture requires it, and follow the current plan-specific guidance for routing
+        settings such as <code>WEBSITE_VNET_ROUTE_ALL</code>.
+      </p>
+
+      <h2>Validate the connection</h2>
+      <ul>
+        <li>Confirm the enterprise policy is assigned to the intended Power Platform environment.</li>
+        <li>Verify that the Function App hostname resolves to its private IP from the calling network context.</li>
+        <li>Test the required HTTPS connection and check that subnet rules and firewalls allow the traffic.</li>
+        <li>Review service logs and network diagnostics for DNS failures, denied connections, or unexpected routes.</li>
+      </ul>
+
+      <div class="callout">
+        <p>
+          <strong>In short:</strong>
+          Power Platform VNet support, private endpoints, and private DNS work together to enable private access for
+          supported scenarios. Function App VNet Integration is a separate feature for the Function App's outbound
+          traffic; it is not a substitute for a private endpoint when private inbound access is required.
+        </p>
+      </div>
+
+      <h2>References</h2>
+      <ul>
+        <li>
+          <a href="https://learn.microsoft.com/en-us/power-platform/admin/vnet-support-setup-configure"
+            target="_blank" rel="noopener noreferrer">Configure virtual network support for Power Platform</a>
+        </li>
+        <li>
+          <a href="https://github.com/microsoft/PowerPlatform-EnterprisePolicies"
+            target="_blank" rel="noopener noreferrer">Microsoft Power Platform Enterprise Policies scripts</a>
+        </li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Wattle &amp; Wisdom · Hajra Parveen Akhtar · Melbourne, Australia</span>
+      <span>Cloud, AI &amp; integration, shared over a good yarn.</span>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+
+</html>
