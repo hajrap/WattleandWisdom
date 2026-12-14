@@ -134,6 +134,10 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,5
 .article-body h2 { margin: 48px 0 16px; color: var(--ink); font-size: 30px; line-height: 1.2; }
 .article-body h3 { margin: 32px 0 12px; color: var(--ink); font-size: 21px; }
 .article-body p { margin: 0 0 20px; }
+.article-body blockquote { margin: 24px 0; padding: 18px 24px; border-left: 4px solid var(--sage); border-radius: 8px; background: var(--mint); color: var(--green-deep); font-style: italic; }
+.article-body .article-figure { margin: 28px 0 32px; }
+.article-body .article-figure img { width: 100%; height: auto; border-radius: var(--radius); }
+.article-body .article-figure figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
 .article-body ol, .article-body ul { margin: 0 0 24px; padding-left: 24px; }
 .article-body li { margin-bottom: 10px; }
 .article-body .article-phase { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
