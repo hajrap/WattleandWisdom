@@ -165,13 +165,13 @@
           <a href="mailto:hello@wattleandwisdom.com">hello@wattleandwisdom.com</a>
         </div>
       </div>
-      <form class="newsletter" id="newsletter">
+      <form class="newsletter" id="newsletter" data-api-base-url="">
         <h3>Get new yarns by email</h3>
-        <p>One short email when a new article drops. No spam, unsubscribe any time.</p>
+        <p>Occasional updates when a new article is published. Confirm your email to subscribe.</p>
         <label for="nl-email">Email address</label>
         <input id="nl-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
         <button type="submit" class="btn btn-green">Subscribe</button>
-        <div class="form-msg" id="nl-msg" role="status"></div>
+        <div class="form-msg" id="nl-msg" role="status" aria-live="polite" aria-atomic="true"></div>
       </form>
     </section>
   </main>
