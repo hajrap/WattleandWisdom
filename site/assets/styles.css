@@ -74,24 +74,44 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,5
 .card p { margin: 0; font-size: 15px; line-height: 1.6; color: #4A544F; }
 .card .meta { margin-top: auto; padding-top: 8px; font-size: 13px; color: var(--muted); }
 
-.speaking-box { background: var(--green); color: var(--ground); border-radius: 24px; padding: 48px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
-.speaking-copy { flex: 999 1 420px; min-width: 0; }
+.speaking-box { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding: 48px; border-radius: 24px; background: var(--green); color: var(--ground); }
+.speaking-copy { flex: 2 1 640px; min-width: 0; }
 .speaking-copy .eyebrow { color: var(--gold); }
-.speaking-copy h2 { font-size: 36px; line-height: 1.15; }
-.speaking-copy p { margin: 16px 0 0; font-size: 17px; line-height: 1.6; color: var(--on-green); }
+.speaking-copy h2 { font-size: 40px; line-height: 1.15; color: var(--ground); }
 .speaking-events { margin-top: 20px; }
-.speaking-events h3 { margin: 0 0 10px; font-family: var(--sans); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--sage); }
-.speaking-events ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.speaking-events a { display: inline-flex; min-height: 40px; align-items: center; padding: 8px 14px; border: 1px solid rgba(213,227,220,.35); border-radius: 999px; color: var(--ground); font-size: 14px; font-weight: 500; text-decoration: none; }
-.speaking-events a:hover { border-color: var(--gold); background: rgba(255,255,255,.08); color: var(--ground); }
-.speaking-copy blockquote { margin: 20px 0 0; font-size: 17px; line-height: 1.6; font-style: italic; color: var(--ground); }
-.speaking-copy cite { display: block; margin-top: 8px; font-size: 14px; font-style: normal; color: var(--sage); }
-.speaking-actions { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
+.speaking-events h3, .speaking-podcast h3 { margin: 0 0 12px; font-family: var(--sans); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.speaking-events h3 { color: var(--sage); }
+.speaking-podcast h3 { color: var(--green); }
+.speaking-events ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.speaking-event-card { display: flex; height: 100%; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.speaking-event-card:hover { transform: translateY(-2px); border-color: var(--mint-line); background: #fff; box-shadow: 0 10px 24px rgba(31,58,50,.08); color: var(--ink); }
+.speaking-event-art { display: flex; min-height: 76px; align-items: center; justify-content: center; border-radius: 9px; }
+.speaking-event-art svg { width: 88px; height: 60px; }
+.speaking-event-art img { width: 100%; height: 120px; object-fit: cover; object-position: top; border-radius: 9px; }
+.event-art-night { background: linear-gradient(135deg, #405668, #708F85); }
+.speaking-event-name { margin-top: auto; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.speaking-podcast { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 24px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.speaking-podcast-artwork { display: block; width: 100%; height: auto; border-radius: 12px; }
+.speaking-podcast-copy h3 { margin-bottom: 8px; }
+.speaking-podcast p { margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: var(--body); }
+.speaking-podcast a { display: inline-flex; min-height: 40px; align-items: center; padding: 8px 14px; border: 1px solid var(--mint-line); border-radius: 999px; color: var(--green); font-size: 14px; font-weight: 600; text-decoration: none; }
+.speaking-podcast a:hover { border-color: var(--green); background: var(--mint); color: var(--green-deep); }
+.speaking-aside { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 28px; border: 1px solid var(--mint-line); border-top: 4px solid var(--gold); border-radius: var(--radius); background: var(--mint); text-align: center; }
+.speaking-invite-eyebrow { margin: 0; color: var(--gold-text); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.speaking-aside blockquote { margin: 0; font-family: var(--display); font-size: 20px; line-height: 1.45; color: var(--green-deep); }
+.speaking-aside cite { display: block; margin-top: 12px; font-size: 14px; font-style: normal; color: var(--muted); }
+.speaking-aside .btn { width: 100%; }
 
 .about { display: flex; flex-wrap: wrap; gap: 40px; padding-bottom: 80px; }
 .about-copy { flex: 999 1 480px; min-width: 0; }
 .about-copy h2 { font-size: 32px; margin-bottom: 16px; }
-.about-copy p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--body); }
+.about-copy p { margin: 0 0 16px; font-size: 17px; line-height: 1.7; color: var(--body); }
+.about-copy h3 { margin: 24px 0 16px; font-size: 22px; line-height: 1.3; }
+.about-pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+.about-pillar { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.about-pillar:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,50,.08); }
+.about-pillar strong { font-family: var(--display); font-size: 18px; color: var(--green); }
+.about-pillar span { font-size: 15px; line-height: 1.6; color: var(--body); }
 .links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 24px; }
 .links a { font-weight: 600; padding: 10px 0; }
 .newsletter { flex: 1 1 340px; background: var(--cream-gold); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 12px; }
@@ -144,6 +164,10 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,5
 @media (max-width: 640px) {
   .wrap { padding-inline: 20px; }
   .speaking-box { padding: 32px 24px; }
+  .speaking-copy h2 { font-size: 32px; }
+  .speaking-podcast { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
+  .speaking-podcast-artwork { width: min(100%, 220px); }
+  .speaking-aside { padding: 24px; }
   .section-head h2 { font-size: 32px; }
   .hero-grid { padding-block: 24px 48px; }
 }
