@@ -15,10 +15,11 @@ public sealed class NewsletterService
     private static readonly TimeSpan ResendCooldown = TimeSpan.FromMinutes(1);
     private readonly TableClient _subscribers;
     private readonly TableClient _tokens;
-    private readonly EmailClient _emailClient;
+    private readonly EmailClient? _emailClient;
     private readonly string _senderAddress;
     private readonly Uri _publicSiteUrl;
     private readonly byte[] _subscriberHashSecret;
+    private readonly bool _localEmailMode;
 
     public NewsletterService()
     {
@@ -42,8 +43,20 @@ public sealed class NewsletterService
 
         _subscribers = tableService.GetTableClient("Subscribers");
         _tokens = tableService.GetTableClient("SubscriberConfirmationTokens");
-        _emailClient = new EmailClient(GetRequiredSetting("ACS_CONNECTION_STRING"));
-        _senderAddress = GetRequiredSetting("ACS_SENDER_ADDRESS");
+        _localEmailMode = string.Equals(
+            Environment.GetEnvironmentVariable("LOCAL_EMAIL_MODE"),
+            "true",
+            StringComparison.OrdinalIgnoreCase);
+        if (_localEmailMode)
+        {
+            _emailClient = null;
+            _senderAddress = "DoNotReply@localhost";
+        }
+        else
+        {
+            _emailClient = new EmailClient(GetRequiredSetting("ACS_CONNECTION_STRING"));
+            _senderAddress = GetRequiredSetting("ACS_SENDER_ADDRESS");
+        }
         _publicSiteUrl = new Uri(GetRequiredSetting("PUBLIC_SITE_URL"), UriKind.Absolute);
         _subscriberHashSecret = Encoding.UTF8.GetBytes(GetRequiredSetting("SUBSCRIBER_HASH_SECRET"));
 
@@ -71,7 +84,7 @@ public sealed class NewsletterService
         var existing = await _subscribers.GetEntityIfExistsAsync<SubscriberEntity>(
             "subscribers", emailKey, cancellationToken: cancellationToken);
 
-        if (existing.Value is { } subscriber)
+        if (existing.HasValue && existing.Value is { } subscriber)
         {
             if (subscriber.Status == "active" ||
                 DateTimeOffset.UtcNow - subscriber.LastConfirmationRequestedUtc < ResendCooldown)
@@ -104,7 +117,7 @@ public sealed class NewsletterService
         var confirmation = await _tokens.GetEntityIfExistsAsync<ConfirmationTokenEntity>(
             "confirmation", tokenHash, cancellationToken: cancellationToken);
 
-        if (confirmation.Value is not { } confirmationEntity ||
+        if (!confirmation.HasValue || confirmation.Value is not { } confirmationEntity ||
             confirmationEntity.ExpiresUtc <= DateTimeOffset.UtcNow)
         {
             return false;
@@ -113,7 +126,7 @@ public sealed class NewsletterService
         var subscriberResponse = await _subscribers.GetEntityIfExistsAsync<SubscriberEntity>(
             "subscribers", confirmationEntity.EmailKey, cancellationToken: cancellationToken);
 
-        if (subscriberResponse.Value is not { } subscriber)
+        if (!subscriberResponse.HasValue || subscriberResponse.Value is not { } subscriber)
         {
             return false;
         }
@@ -140,7 +153,9 @@ public sealed class NewsletterService
         {
             var latest = await _subscribers.GetEntityIfExistsAsync<SubscriberEntity>(
                 "subscribers", confirmationEntity.EmailKey, cancellationToken: cancellationToken);
-            return latest.Value is { } activeSubscriber && activeSubscriber.Status == "active" &&
+            return latest.HasValue &&
+                latest.Value is { } activeSubscriber &&
+                activeSubscriber.Status == "active" &&
                 activeSubscriber.ConfirmationTokenHash == tokenHash;
         }
     }
@@ -223,7 +238,10 @@ public sealed class NewsletterService
             new EmailRecipients(new[] { new EmailAddress(email) }),
             content);
 
-        await _emailClient.SendAsync(WaitUntil.Completed, message, cancellationToken);
+        if (_emailClient is not null)
+        {
+            await _emailClient.SendAsync(WaitUntil.Completed, message, cancellationToken);
+        }
     }
 
     private string CreateSubscriberKey(string email) =>
