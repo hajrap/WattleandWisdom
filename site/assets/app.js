@@ -39,6 +39,40 @@
     });
   }
 
+  var brevoForm = document.getElementById("sib-form");
+  if (brevoForm) {
+    brevoForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var submit = brevoForm.querySelector('button[type="submit"]');
+      var successMessage = document.getElementById("sib-success");
+      var errorMessage = document.getElementById("sib-error");
+      successMessage.hidden = true;
+      errorMessage.hidden = true;
+      submit.disabled = true;
+
+      try {
+        var url = new URL(brevoForm.action);
+        url.searchParams.set("isAjax", "1");
+        var response = await fetch(url.toString(), {
+          method: "POST",
+          body: new FormData(brevoForm)
+        });
+        var result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error("Brevo did not accept the subscription.");
+        }
+
+        brevoForm.reset();
+        successMessage.hidden = false;
+      } catch (error) {
+        errorMessage.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   var confirmation = document.getElementById("newsletter-confirmation");
   if (confirmation) {
     var confirmationMessage = document.getElementById("confirmation-msg");

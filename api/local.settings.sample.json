@@ -4,8 +4,9 @@
     "AzureWebJobsStorage": "UseDevelopmentStorage=true",
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
     "SUBSCRIBER_STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
-    "ACS_CONNECTION_STRING": "replace-with-azure-communication-services-connection-string",
-    "ACS_SENDER_ADDRESS": "DoNotReply@your-verified-domain.example",
+    "LOCAL_EMAIL_MODE": "true",
+    "BREVO_API_KEY": "replace-with-brevo-api-key",
+    "BREVO_SENDER_EMAIL": "newsletter@your-verified-domain.example",
     "PUBLIC_SITE_URL": "http://localhost:4280",
     "SUBSCRIBER_HASH_SECRET": "replace-with-at-least-32-random-characters",
     "ALLOWED_ORIGINS": "http://localhost:4280"

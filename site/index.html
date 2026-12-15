@@ -22,6 +22,43 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap"
     rel="stylesheet">
+  <style>
+    @font-face {
+      font-display: block;
+      font-family: Roboto;
+      src: url(https://assets.brevo.com/font/Roboto/Latin/normal/normal/7529907e9eaf8ebb5220c5f9850e3811.woff2) format("woff2"),
+        url(https://assets.brevo.com/font/Roboto/Latin/normal/normal/25c678feafdc175a70922a116c9be3e7.woff) format("woff");
+    }
+
+    @font-face {
+      font-display: fallback;
+      font-family: Roboto;
+      font-weight: 600;
+      src: url(https://assets.brevo.com/font/Roboto/Latin/medium/normal/6e9caeeafb1f3491be3e32744bc30440.woff2) format("woff2"),
+        url(https://assets.brevo.com/font/Roboto/Latin/medium/normal/71501f0d8d5aa95960f6475d5487d4c2.woff) format("woff");
+    }
+
+    @font-face {
+      font-display: fallback;
+      font-family: Roboto;
+      font-weight: 700;
+      src: url(https://assets.brevo.com/font/Roboto/Latin/bold/normal/3ef7cf158f310cf752d5ad08cd0e7e60.woff2) format("woff2"),
+        url(https://assets.brevo.com/font/Roboto/Latin/bold/normal/ece3a1d82f18b60bcce0211725c476aa.woff) format("woff");
+    }
+
+    #sib-container input:-ms-input-placeholder,
+    #sib-container input::placeholder {
+      font-family: Helvetica, sans-serif;
+      text-align: left;
+      color: #c0ccda;
+    }
+
+    #sib-container a {
+      text-decoration: underline;
+      color: #2BB2FC;
+    }
+  </style>
+  <link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
   <link rel="stylesheet" href="/assets/styles.css">
 </head>
 
@@ -230,14 +267,72 @@
           <a href="mailto:hello@wattleandwisdom.com">hello@wattleandwisdom.com</a>
         </div>
       </div>
-      <form class="newsletter" id="newsletter" data-api-base-url="">
-        <h3>Get new yarns by email</h3>
-        <p>Occasional updates when a new article is published. Confirm your email to subscribe.</p>
-        <label for="nl-email">Email address</label>
-        <input id="nl-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-        <button type="submit" class="btn btn-green">Subscribe</button>
-        <div class="form-msg" id="nl-msg" role="status" aria-live="polite" aria-atomic="true"></div>
-      </form>
+      <div class="newsletter sib-form" style="text-align: center;">
+        <div id="sib-form-container" class="sib-form-container">
+          <div id="sib-container" class="sib-container--large sib-container--vertical"
+            style="max-width:540px; text-align:center; background-color:rgba(255,255,255,1); border-width:1px; border-style:solid; border-color:#C0CCD9; border-radius:3px;">
+            <form id="sib-form" method="POST"
+              action="https://9dafefcc.sibforms.com/serve/MUIFAPD386Hq4odINZhzzVL8EileYFk_PZ9x3ROG8-SUYR7zg1RmeGdnadIkQlfti1bc4z4t9WPmsbMprIBL-Otl_jMZB9-MRwNUiW2TAUa1JR2SuenkLQvfE8sfngh6tOiKvTlw0KsmdUd8j0inPcYoD6SoZKhGb7YimwsjEq3fTqOs8Q0AMcXZq0me_buYYofmXyMy1UJrvAYklg==">
+              <div style="padding: 8px 0;">
+                <div class="sib-form-block"
+                  style="font-family:Helvetica, sans-serif; font-size:32px; font-weight:700; text-align:left; color:#3C4858; background-color:transparent;">
+                  <p>Fresh yarns and musings, straight to your inbox.</p>
+                </div>
+              </div>
+              <div style="padding: 8px 0;">
+                <div class="sib-form-block"
+                  style="font-family:Helvetica, sans-serif; font-size:16px; text-align:left; color:#3C4858; background-color:transparent;">
+                  <div class="sib-text-form-block">
+                    <p>Occasional updates when a new article is published. Confirm your email to subscribe.</p>
+                  </div>
+                </div>
+              </div>
+              <div style="padding: 8px 0;">
+                <div class="sib-input sib-form-block">
+                  <div class="form__entry entry_block">
+                    <div class="form__label-row">
+                      <div class="entry__field">
+                        <input aria-describedby="sib-field-7d6ed5b2a99ea81aa91797396961fe21-3-help"
+                          class="input" type="email" id="EMAIL" name="EMAIL" autocomplete="email" value=""
+                          placeholder="" data-required="true" aria-label="Email address" required>
+                      </div>
+                    </div>
+                    <div id="sib-field-7d6ed5b2a99ea81aa91797396961fe21-3-error" class="entry__error entry__error--primary"
+                      style="font-family:Helvetica, sans-serif; font-size:16px; text-align:left; color:#661d1d; background-color:#ffeded; border-color:#ff4949; border-radius:3px;">
+                    </div>
+                    <div id="sib-field-7d6ed5b2a99ea81aa91797396961fe21-3-help" class="entry__specification"
+                      style="font-family:Helvetica, sans-serif; font-size:12px; text-align:left; color:#8390A4;">
+                      Provide your email address to subscribe. For e.g abc@xyz.com
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="padding: 8px 0;">
+                <div class="sib-form-block">
+                  <button class="btn btn-green sib-form-block__button sib-form-block__button-with-loader"
+                    form="sib-form" type="submit">
+                    <svg class="icon clickable__icon progress-indicator__icon sib-hide-loader-icon" viewBox="0 0 512 512"
+                      aria-hidden="true">
+                      <path d="M460.116 373.846l-20.823-12.022c-5.541-3.199-7.54-10.159-4.663-15.874 30.137-59.886 28.343-131.652-5.386-189.946-33.641-58.394-94.896-95.833-161.827-99.676C261.028 55.961 256 50.751 256 44.352V20.309c0-6.904 5.808-12.337 12.703-11.982 83.556 4.306 160.163 50.864 202.11 123.677 42.063 72.696 44.079 162.316 6.031 236.832-3.14 6.148-10.75 8.461-16.728 5.01z" />
+                    </svg>
+                    SUBSCRIBE
+                  </button>
+                </div>
+              </div>
+              <input type="text" name="email_address_check" value="" class="input--hidden" aria-hidden="true"
+                tabindex="-1">
+              <input type="hidden" name="locale" value="en">
+              <input type="hidden" name="html_type" value="simple">
+              <p id="sib-success" class="form-msg" role="status" aria-live="polite" hidden>
+                Thanks for subscribing! Please check your email for a confirmation message.
+              </p>
+              <p id="sib-error" class="form-msg" role="alert" aria-live="assertive" hidden>
+                We couldn't complete your signup just now. Please try again in a moment.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
