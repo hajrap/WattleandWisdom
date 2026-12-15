@@ -1,0 +1,3 @@
+api/local.settings.json
+.azurite/
+.azurite-debug.log
