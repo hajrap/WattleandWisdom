@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en-AU">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Managing and Rotating Credentials in Azure API Management | Wattle &amp; Wisdom</title>
+  <meta name="description"
+    content="A practical guide to managing APIM subscription keys, Named Values, Key Vault secrets, backend credentials and secure credential rotation.">
+  <meta name="author" content="Hajra Parveen Akhtar">
+  <link rel="canonical" href="https://www.wattleandwisdom.com/apim_secuirty.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wattle &amp; Wisdom">
+  <meta property="og:title" content="Managing and Rotating Credentials in Azure API Management">
+  <meta property="og:description"
+    content="Understand APIM credentials and rotate subscription keys without disrupting applications or integrations.">
+  <meta property="og:url" content="https://www.wattleandwisdom.com/apim_secuirty.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1F3A32">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="article-header">
+    <div class="wrap topbar">
+      <a class="brand" href="/" aria-label="Wattle &amp; Wisdom home">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M6 32 L18 18 L30 8 M18 18 L26 24 M12 25 L8 16" stroke="#9FC2B3" stroke-width="2" fill="none"
+            stroke-linecap="round" />
+          <circle cx="30" cy="8" r="4" fill="#F2B807" />
+          <circle cx="26" cy="24" r="3.5" fill="#F2B807" />
+          <circle cx="8" cy="16" r="3.5" fill="#F2B807" />
+          <circle cx="18" cy="18" r="2.5" fill="#F2B807" />
+        </svg>
+        <span>Wattle &amp; Wisdom</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#yarns">Tech Yarns</a>
+        <a href="/#musings">Musings</a>
+        <a href="/#speaking">Speaking</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+    <div class="article-main">
+      <p class="eyebrow">Tech Yarns · Azure Security</p>
+      <h1 class="article-title">Managing and Rotating Credentials in Azure API Management</h1>
+      <p class="article-meta">17 December 2026 · 12 min read</p>
+    </div>
+  </header>
+
+  <main id="main" class="article-main">
+    <a class="back-link" href="/#yarns">← Back to Tech Yarns</a>
+    <article class="article-body">
+      <p>
+        Azure API Management (APIM) is more than an API gateway. It is a central component of enterprise
+        integration architecture, providing capabilities for securing, publishing, monitoring and managing APIs.
+      </p>
+      <p>
+        As organisations expand their API ecosystems, managing API credentials becomes increasingly important.
+        An APIM instance may expose APIs consumed by web applications, Azure Functions, SAP systems and
+        third-party integrations, with each integration having different authentication requirements, credentials
+        and dependencies.
+      </p>
+      <p>In practice, credential management raises several important questions:</p>
+      <ul>
+        <li>How should APIM subscription keys be managed?</li>
+        <li>How can subscription keys be rotated without disrupting applications?</li>
+        <li>What credentials and secrets can be configured within APIM?</li>
+        <li>How should APIM integrate with Azure Key Vault?</li>
+        <li>Can a previously used subscription key be restored?</li>
+        <li>How can PowerShell simplify APIM credential management?</li>
+      </ul>
+      <p>
+        This article explores these topics through practical examples, Microsoft recommendations and lessons
+        learned from enterprise Azure integration environments.
+      </p>
+
+      <h2>1. Understanding credentials in Azure API Management</h2>
+      <p>
+        When discussing APIM security, subscription keys are often the first thing that comes to mind.
+        However, APIM can use several types of credentials to authenticate API consumers, connect to backend
+        services and integrate with other Azure resources.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Credential type</th>
+              <th scope="col">Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">APIM subscription keys</th><td>Control access to APIs and products.</td></tr>
+            <tr><th scope="row">Named Values</th><td>Store configuration values and references to secrets.</td></tr>
+            <tr><th scope="row">Backend credentials</th><td>Authenticate APIM to backend services.</td></tr>
+            <tr><th scope="row">Client certificates</th><td>Support certificate-based authentication.</td></tr>
+            <tr><th scope="row">OAuth 2.0 client secrets</th><td>Support OAuth authentication integrations.</td></tr>
+            <tr><th scope="row">OpenID Connect secrets</th><td>Support configured identity-provider integrations.</td></tr>
+            <tr><th scope="row">Logger credentials</th><td>Authenticate integrations with logging services.</td></tr>
+            <tr><th scope="row">Credentials in policies</th><td>Support authentication or custom processing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Each credential type has different management requirements. Regenerating an APIM subscription key is
+        different from rotating an Azure Function key or updating an OAuth client secret.
+        Microsoft's guidance recommends identifying the relevant credentials, updating their configuration,
+        testing the APIs and revoking the previous credentials.
+      </p>
+
+      <div class="callout">
+        <p><strong>Best practice:</strong> Maintain an inventory of the credentials configured in APIM and
+          understand where each credential originates.</p>
+      </div>
+
+      <h2>2. APIM subscription keys: primary and secondary</h2>
+      <p>
+        Azure API Management uses subscriptions to manage API access. Each APIM subscription has two keys:
+        a primary key and a secondary key. Both keys can be used to access APIs within the subscription's scope.
+        By default, a client provides its subscription key using the <code>Ocp-Apim-Subscription-Key</code>
+        HTTP header.
+      </p>
+      <p>
+        Consider an application currently using the primary key. We can regenerate the secondary key without
+        affecting requests authenticated using the primary key, update the application to use the new secondary
+        key, validate connectivity, and then regenerate the old primary key. This approach enables controlled
+        credential rotation.
+      </p>
+
+      <h3>Recommended rotation sequence</h3>
+      <ol>
+        <li>Identify the key currently used by the application.</li>
+        <li>Regenerate the alternate key.</li>
+        <li>Store the replacement key securely.</li>
+        <li>Update the consuming application.</li>
+        <li>Validate API connectivity.</li>
+        <li>Confirm that all consumers have migrated.</li>
+        <li>Regenerate the previous key.</li>
+      </ol>
+
+      <div class="callout callout-warning">
+        <p>Never regenerate a subscription key without confirming which
+          applications currently depend on it.</p>
+      </div>
+
+      <h2>3. Understand APIM subscription scope</h2>
+      <p>
+        APIM subscriptions can be associated with individual APIs, products or all APIs within an APIM instance.
+        APIM also provides a built-in all-access subscription.
+      </p>
+      <p>
+        Subscription scope matters because a product-level subscription may provide access to multiple APIs.
+        If an application uses the same subscription key to call several APIs, regenerating that key can affect
+        multiple integrations.
+      </p>
+      <ul>
+        <li>Use appropriately scoped subscriptions.</li>
+        <li>Avoid sharing subscription keys across unrelated applications.</li>
+        <li>Maintain clear ownership of subscriptions.</li>
+        <li>Review unused subscriptions periodically.</li>
+        <li>Restrict use of the built-in all-access subscription.</li>
+      </ul>
+      <p>
+        The built-in all-access subscription should not be used as a general-purpose credential for production
+        applications.
+      </p>
+
+      <h2>4. Managing Named Values and Azure Key Vault</h2>
+      <p>
+        APIM Named Values provide a convenient way to manage reusable configuration values in policies, including
+        backend URLs, API configuration, shared settings and references to Azure Key Vault secrets.
+      </p>
+      <p>
+        For sensitive credentials, consider using Key Vault-backed Named Values. Instead of storing a secret
+        directly in APIM, the Named Value references a secret stored in Azure Key Vault, supporting centralised
+        secret management.
+      </p>
+      <ol>
+        <li>Store sensitive credentials in Azure Key Vault.</li>
+        <li>Configure an appropriate managed identity for APIM.</li>
+        <li>Grant the identity permission to retrieve the required secrets.</li>
+        <li>Configure APIM Named Values to reference Key Vault secrets.</li>
+        <li>Verify that APIM can retrieve the secrets.</li>
+        <li>Monitor secret updates and refresh behaviour.</li>
+      </ol>
+      <h2>5. Managing backend credentials in APIM</h2>
+      <p>
+        APIM frequently acts as an intermediary between API consumers and backend services:
+      </p>
+      <figure class="article-figure" aria-labelledby="backend-flow-caption">
+        <img src="/assets/apim-client-flow.png"
+          alt="API flow diagram: client application sends a request using a subscription key to Azure API Management. APIM authenticates and authorizes the request, applies policies, and monitors and logs activity before forwarding it to an Azure Function using a backend credential. The API response returns to the client.">
+        <figcaption id="backend-flow-caption">
+          API flow from client application through Azure API Management to the Azure Function backend.
+        </figcaption>
+      </figure>
+      <p>
+        The client may authenticate to APIM using a subscription key, while APIM authenticates to the Azure
+        Function using a different credential. These are separate authentication relationships.
+      </p>
+      <p>Depending on the backend, APIM may use managed identity, OAuth access tokens, Azure Function keys,
+        client certificates, custom authentication headers or other backend-specific credentials.</p>
+
+      <h3>Best practices</h3>
+      <ol>
+        <li>Prefer managed identity where supported.</li>
+        <li>Identify the backend credential and its issuer.</li>
+        <li>Generate a replacement credential.</li>
+        <li>Update the APIM backend configuration or Named Value.</li>
+        <li>Test backend connectivity.</li>
+        <li>Revoke the previous credential at its source.</li>
+      </ol>
+      <p>
+        Updating a backend credential in APIM does not automatically revoke the old credential in the backend
+        system.
+      </p>
+      <div class="callout callout-warning">
+        <p>APIM credential management involves both the API gateway and the
+          services it connects to.</p>
+      </div>
+
+      <h2>6. Regenerating versus restoring subscription keys</h2>
+      <p>
+        Imagine that an application is using the primary subscription key and the key is regenerated before the
+        consuming application has been updated. The application continues sending the previous key, which is no
+        longer valid, and requests fail. Can we restore the previous APIM subscription key?
+      </p>
+      <p>
+        Yes, provided the original key value is still available and remains trusted.
+      </p>
+
+      <h3>Azure portal</h3>
+      <p>
+        The Azure portal allows us to view subscription keys and regenerate primary or secondary keys.
+        However, it does not provide a direct option to enter and restore a specific previous key value.
+        Regenerating a key creates a new value; it does not restore the old one.
+      </p>
+
+      <h3>Azure PowerShell</h3>
+      <p>
+        Azure PowerShell provides <code>Set-AzApiManagementSubscription</code>, which can explicitly assign a
+        known value to an existing APIM subscription's primary or secondary key. This can support approved
+        recovery operations.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Operation</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Regenerate primary key</th><td>Creates a new primary key.</td></tr>
+            <tr><th scope="row">Regenerate secondary key</th><td>Creates a new secondary key.</td></tr>
+            <tr><th scope="row">Set primary key</th><td>Assigns a specified primary key value.</td></tr>
+            <tr><th scope="row">Set secondary key</th><td>Assigns a specified secondary key value.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <p><strong>Key distinction:</strong> regenerating a key and restoring a previous key are different
+          operations. The Azure portal supports regeneration, while PowerShell provides additional flexibility
+          for assigning a specific key value.</p>
+      </div>
+      <p>
+        Restoring a previous credential should be an exceptional recovery measure, not the standard approach to
+        credential rotation.
+      </p>
+
+      <h2>7. Managing APIM subscription keys with PowerShell</h2>
+      <p>
+        Azure PowerShell provides a practical way to manage APIM subscriptions across environments.
+      </p>
+      <ol>
+        <li><strong>Connect to Azure.</strong> Open Azure Cloud Shell in PowerShell mode or use Azure PowerShell locally.</li>
+        <li><strong>Select the Azure subscription.</strong> Confirm the subscription containing the APIM instance.</li>
+        <li><strong>Create the APIM context.</strong> Specify the resource group and APIM service.</li>
+        <li><strong>Identify the subscription.</strong> Retrieve the subscriptions configured in the APIM instance.</li>
+        <li><strong>Set an approved key.</strong> Use <code>Set-AzApiManagementSubscription</code> to assign a known value.</li>
+        <li><strong>Validate connectivity.</strong> Confirm the subscription is active and the consuming application can call the API.</li>
+      </ol>
+
+      <pre><code># Retrieve a key from a secret store rather than storing it in scripts or logs
+$primaryKey = Get-Secret -Name "apim-primary-key"
+
+$apimContext = New-AzApiManagementContext `
+  -ResourceGroupName "rg-integration-prod" `
+  -ServiceName "apim-contoso"
+
+Set-AzApiManagementSubscription `
+  -Context $apimContext `
+  -SubscriptionId "&lt;subscription-id&gt;" `
+  -PrimaryKey $primaryKey</code></pre>
+
+      <h3>Important considerations</h3>
+      <ul>
+        <li>Confirm the correct Azure subscription.</li>
+        <li>Verify the APIM resource group and service name.</li>
+        <li>Identify the correct APIM subscription ID.</li>
+        <li>Retrieve key values securely.</li>
+        <li>Avoid displaying credentials in logs or terminal output.</li>
+        <li>Validate application connectivity after the change.</li>
+      </ul>
+      <div class="callout callout-warning">
+        <p>PowerShell is useful for APIM subscription operations, but automation
+          should include validation, least privilege and appropriate access controls.</p>
+      </div>
+
+      <h2>8. Monitoring APIM during credential changes</h2>
+      <p>
+        Azure API Management integrates with Azure Monitor and Application Insights to provide visibility into API
+        traffic and operational behaviour. During credential rotation, important indicators include:
+      </p>
+      <ul>
+        <li>HTTP 401 authentication failures</li>
+        <li>HTTP 403 authorisation failures</li>
+        <li>HTTP 5xx errors</li>
+        <li>Unexpected changes in request volume</li>
+        <li>Backend connectivity failures</li>
+        <li>Increased API response times</li>
+      </ul>
+      <p>
+        Successful API requests do not necessarily prove that an application is using the replacement subscription
+        key. Standard APIM analytics may identify the subscription used, but they do not necessarily distinguish
+        between primary and secondary keys.
+      </p>
+      <p>To confirm successful migration, combine:</p>
+      <ol>
+        <li>Application configuration checks</li>
+        <li>Controlled API testing</li>
+        <li>APIM diagnostics</li>
+        <li>Azure Monitor</li>
+        <li>Application-owner confirmation</li>
+      </ol>
+      <p>Avoid logging raw subscription keys during troubleshooting.</p>
+      <div class="callout callout-warning">
+        <p>Monitoring confirms that APIs are functioning, but application
+          configuration checks are still required to validate credential migration.</p>
+      </div>
+
+      <h2>Final thoughts</h2>
+      <p>
+        Azure API Management provides powerful capabilities for securing and managing enterprise APIs.
+        Effective APIM credential management requires more than generating subscription keys or configuring
+        authentication policies.
+      </p>
+      <p>
+        It involves understanding subscription scope, managing Named Values, protecting backend credentials,
+        integrating with Azure Key Vault and designing reliable credential rotation procedures.
+      </p>
+      <p>
+        One particularly valuable technical lesson is understanding the difference between
+        <strong>regenerating a subscription key and restoring a previously used key value</strong>.
+        The Azure portal supports key regeneration, while Azure PowerShell provides additional flexibility for
+        assigning specific subscription key values during approved recovery operations.
+      </p>
+      <p>
+        Ultimately, a well-designed APIM solution should make credential management secure, predictable and
+        maintainable.
+      </p>
+      <blockquote>
+        Good API architecture is not just about securing access today. It is about ensuring that APIs can be
+        managed, updated and operated reliably tomorrow.
+      </blockquote>
+
+      <h2>References</h2>
+      <h3>Microsoft Tech Community</h3>
+      <p>
+        <a href="https://techcommunity.microsoft.com/blog/integrationsonazureblog/rotating-credentials-in-azure-api-management/4575478"
+          target="_blank" rel="noopener noreferrer">Rotating credentials in Azure API Management</a>
+      </p>
+      <h3>Microsoft Learn</h3>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/azure/api-management/api-management-subscriptions"
+          target="_blank" rel="noopener noreferrer">Subscriptions in Azure API Management</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/powershell/module/az.apimanagement/set-azapimanagementsubscription"
+          target="_blank" rel="noopener noreferrer">Set-AzApiManagementSubscription PowerShell documentation</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/api-management/"
+          target="_blank" rel="noopener noreferrer">Azure API Management documentation</a></li>
+      </ul>
+
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Wattle &amp; Wisdom · Hajra Parveen Akhtar · Melbourne, Australia</span>
+      <span>Cloud, AI &amp; integration, shared over a good yarn.</span>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+
+</html>
