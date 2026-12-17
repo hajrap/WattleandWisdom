@@ -2,10 +2,13 @@
 
 The static website embeds a Brevo signup form that submits directly to Brevo using AJAX and displays success or error feedback without leaving the page. Configure its audience and any double-opt-in behavior in Brevo. Separately, the Functions API provides `/api/subscribe` and `/api/confirm`: it stores pending addresses in Azure Table Storage, sends a confirmation email through Brevo, and activates the record only after the visitor confirms at `site/confirm.html`.
 
-The Functions app targets .NET 10 isolated worker and Azure Functions v4. It uses two tables:
+The Functions app targets .NET 10 isolated worker and Azure Functions v4. It uses three tables:
 
 - `Subscribers`: one record per normalized email, keyed by an HMAC hash; records are `pending` until confirmed.
 - `SubscriberConfirmationTokens`: token-hash lookup records with a 24-hour expiration. Raw confirmation tokens are never stored.
+- `ArticleLikes`: one record per article and anonymous browser identifier. The browser identifier is hashed before storage; no account, name, or email is collected.
+
+Article pages display an animated like button backed by `/api/article-likes`. Send a `POST` with `articleId` and `visitorId` to read the current count and visitor state; include `liked: true` or `liked: false` to set the visitor's like state. The browser creates and stores a random identifier in local storage, so a visitor can like or unlike once per browser profile. The server stores an article-specific hash of that identifier so likes cannot be linked across different articles. This is anonymous, not abuse-proof: clearing browser storage or forging identifiers can affect counts. Apply suitable API rate limits before relying on counts.
 
 ## Azure configuration
 
@@ -22,9 +25,9 @@ Create an Azure Storage account, a Brevo account with transactional email enable
 | `SUBSCRIBER_HASH_SECRET` | At least 32 random characters used to HMAC email addresses before using them as table keys. Keep it stable and secret. |
 | `ALLOWED_ORIGINS` | Comma-separated exact website origins if the site and API use different origins. Leave unset for same-origin requests. |
 
-Use the Function App's CORS allow-list as well when the website and API have different origins. Do not use wildcard origins. Configure API Management or Azure Front Door/WAF rate limits before exposing the anonymous subscription endpoint publicly. The endpoint returns the same accepted response for new, active, and recently requested addresses to reduce email enumeration.
+Use the Function App's CORS allow-list as well when the website and API have different origins. Do not use wildcard origins. Configure API Management or Azure Front Door/WAF rate limits before exposing anonymous endpoints publicly. The subscription endpoint returns the same accepted response for new, active, and recently requested addresses to reduce email enumeration.
 
-The API uses the Function host's timer trigger to delete expired confirmation-token records and unconfirmed subscriber records daily. Grant the Function identity permissions to create, update, and delete table entities.
+The API uses the Function host's timer trigger to delete expired confirmation-token records and unconfirmed subscriber records daily. Grant the Function identity permissions to create, update, and delete table entities. The API also creates the `ArticleLikes` table on first use.
 
 ## Embedded Brevo form
 

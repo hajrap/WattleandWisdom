@@ -4,8 +4,6 @@ using System.Text;
 using System.Text.Encodings.Web;
 using Azure;
 using Azure.Data.Tables;
-using Azure.Identity;
-using Azure.Core;
 
 namespace Newsletter.Functions;
 
@@ -25,24 +23,7 @@ public sealed class NewsletterService
 
     public NewsletterService()
     {
-        var connectionString = Environment.GetEnvironmentVariable("SUBSCRIBER_STORAGE_CONNECTION_STRING");
-        var tableEndpoint = Environment.GetEnvironmentVariable("SUBSCRIBER_TABLES_ENDPOINT");
-        TableServiceClient tableService;
-
-        if (!string.IsNullOrWhiteSpace(connectionString))
-        {
-            tableService = new TableServiceClient(connectionString);
-        }
-        else if (Uri.TryCreate(tableEndpoint, UriKind.Absolute, out var endpoint))
-        {
-            tableService = new TableServiceClient(endpoint, new DefaultAzureCredential());
-        }
-        else
-        {
-            throw new InvalidOperationException(
-                "Configure SUBSCRIBER_STORAGE_CONNECTION_STRING or SUBSCRIBER_TABLES_ENDPOINT.");
-        }
-
+        var tableService = TableStorageClientFactory.Create();
         _subscribers = tableService.GetTableClient("Subscribers");
         _tokens = tableService.GetTableClient("SubscriberConfirmationTokens");
         _localEmailMode = string.Equals(

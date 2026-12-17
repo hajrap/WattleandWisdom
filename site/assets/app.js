@@ -126,4 +126,144 @@
       articleToggle.textContent = expanded ? "All articles →" : "Show fewer articles ↑";
     });
   }
+
+  var articleBody = document.querySelector("article.article-body");
+  if (articleBody) {
+    var articleId = window.location.pathname.replace(/^\//, "").replace(/\.html$/, "");
+    var visitorId;
+    var likes = document.createElement("div");
+    likes.className = "article-likes";
+    likes.setAttribute("role", "group");
+    likes.setAttribute("aria-label", "Article likes");
+
+    var likeButton = document.createElement("button");
+    likeButton.className = "article-like-button";
+    likeButton.type = "button";
+    likeButton.disabled = true;
+    likeButton.setAttribute("aria-pressed", "false");
+    likeButton.setAttribute("aria-label", "Like this article");
+
+    var heart = document.createElement("span");
+    heart.className = "article-like-heart";
+    heart.setAttribute("aria-hidden", "true");
+    heart.textContent = "♥";
+
+    var likeLabel = document.createElement("span");
+    likeLabel.textContent = "Like";
+
+    var count = document.createElement("span");
+    count.className = "article-like-count";
+    count.textContent = "Loading likes…";
+
+    likeButton.append(heart, likeLabel);
+
+    var note = document.createElement("span");
+    note.className = "article-like-note";
+    note.textContent = "One like per browser profile.";
+
+    var status = document.createElement("span");
+    status.className = "article-like-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.textContent = "Loading likes…";
+
+    likes.append(likeButton, count, note, status);
+    articleBody.insertAdjacentElement("afterend", likes);
+
+    function getVisitorId() {
+      var storageKey = "wattleandwisdom-anonymous-like-id";
+      var storedId = window.localStorage.getItem(storageKey);
+      if (storedId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(storedId)) {
+        return storedId;
+      }
+
+      if (!window.crypto || !window.crypto.getRandomValues) {
+        throw new Error("Secure browser storage is unavailable.");
+      }
+
+      var bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+      var hex = Array.from(bytes, function (byte) {
+        return byte.toString(16).padStart(2, "0");
+      }).join("");
+      storedId = [
+        hex.slice(0, 8),
+        hex.slice(8, 12),
+        hex.slice(12, 16),
+        hex.slice(16, 20),
+        hex.slice(20)
+      ].join("-");
+      window.localStorage.setItem(storageKey, storedId);
+      return storedId;
+    }
+
+    async function sendLikeRequest(liked) {
+      var response = await fetch(getApiUrl(articleBody, "article-likes"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          articleId: articleId,
+          visitorId: visitorId,
+          liked: liked
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("The likes service could not complete the request.");
+      }
+
+      var result = await response.json();
+      if (!Number.isInteger(result.count) || result.count < 0 || typeof result.liked !== "boolean") {
+        throw new Error("The likes service returned an invalid response.");
+      }
+
+      return result;
+    }
+
+    function showLikeState(state) {
+      likeButton.setAttribute("aria-pressed", String(state.liked));
+      likeButton.setAttribute("aria-label", state.liked ? "Unlike this article" : "Like this article");
+      likeLabel.textContent = state.liked ? "Liked" : "Like";
+      count.textContent = state.count + (state.count === 1 ? " like" : " likes");
+    }
+
+    try {
+      visitorId = getVisitorId();
+      sendLikeRequest(null).then(function (state) {
+        showLikeState(state);
+        status.textContent = "";
+        likeButton.disabled = false;
+      }).catch(function () {
+        count.textContent = "Unavailable";
+        likeButton.disabled = false;
+        status.textContent = "Likes could not be loaded. Try again by liking this article.";
+      });
+
+      likeButton.addEventListener("click", async function () {
+        var nextLiked = likeButton.getAttribute("aria-pressed") !== "true";
+        likeButton.disabled = true;
+        status.textContent = "Saving your response…";
+
+        try {
+          var state = await sendLikeRequest(nextLiked);
+          showLikeState(state);
+          status.textContent = nextLiked ? "Thanks for liking this article." : "Your like was removed.";
+          if (state.liked) {
+            likeButton.classList.remove("is-animating");
+            void heart.offsetWidth;
+            likeButton.classList.add("is-animating");
+          }
+        } catch (error) {
+          status.textContent = "Your like could not be saved. Please try again.";
+        } finally {
+          likeButton.disabled = false;
+        }
+      });
+    } catch (error) {
+      likeButton.disabled = true;
+      status.textContent = "Likes are unavailable because browser storage could not be accessed.";
+    }
+  }
 })();

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
@@ -9,7 +8,6 @@ namespace Newsletter.Functions;
 
 public sealed class NewsletterFunctions(ILogger<NewsletterFunctions> logger)
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly NewsletterService _newsletter = new();
 
     [Function("Subscribe")]
@@ -22,7 +20,7 @@ public sealed class NewsletterFunctions(ILogger<NewsletterFunctions> logger)
             return NewsletterHttp.CreateResponse(request, HttpStatusCode.NoContent);
         }
 
-        var body = await ReadBodyAsync<SubscribeRequest>(request, cancellationToken);
+        var body = await NewsletterHttp.ReadBodyAsync<SubscribeRequest>(request, cancellationToken);
         if (body is null || !TryNormalizeEmail(body.Email, out var email))
         {
             return await NewsletterHttp.WriteJsonAsync(
@@ -57,7 +55,7 @@ public sealed class NewsletterFunctions(ILogger<NewsletterFunctions> logger)
             return NewsletterHttp.CreateResponse(request, HttpStatusCode.NoContent);
         }
 
-        var body = await ReadBodyAsync<ConfirmationRequest>(request, cancellationToken);
+        var body = await NewsletterHttp.ReadBodyAsync<ConfirmationRequest>(request, cancellationToken);
         if (string.IsNullOrWhiteSpace(body?.Token))
         {
             return await NewsletterHttp.WriteJsonAsync(
@@ -105,35 +103,6 @@ public sealed class NewsletterFunctions(ILogger<NewsletterFunctions> logger)
         {
             logger.LogError(exception, "Unable to clean up expired newsletter confirmation tokens.");
             throw;
-        }
-    }
-
-    private static async Task<T?> ReadBodyAsync<T>(HttpRequestData request, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var buffer = new byte[8193];
-            var totalRead = 0;
-
-            while (totalRead < buffer.Length)
-            {
-                var bytesRead = await request.Body.ReadAsync(
-                    buffer.AsMemory(totalRead, buffer.Length - totalRead), cancellationToken);
-                if (bytesRead == 0)
-                {
-                    break;
-                }
-
-                totalRead += bytesRead;
-            }
-
-            return totalRead > 8192
-                ? default
-                : JsonSerializer.Deserialize<T>(buffer.AsSpan(0, totalRead), JsonOptions);
-        }
-        catch (JsonException)
-        {
-            return default;
         }
     }
 

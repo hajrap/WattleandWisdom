@@ -162,6 +162,20 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,5
 .article-body .callout-warning { background: #FFF4E5; border-color: #D88A26; }
 .article-body .callout-tip { background: var(--mint); border-color: var(--green); }
 
+.article-likes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+.article-like-button { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--green); font: 600 15px var(--sans); cursor: pointer; }
+.article-like-button:hover:not(:disabled) { border-color: #D7838A; background: #FFF4F5; }
+.article-like-button:disabled { cursor: wait; opacity: .7; }
+.article-like-button[aria-pressed="true"] { border-color: #D7838A; color: #B42332; }
+.article-like-heart { color: #B42332; font-size: 21px; line-height: 1; transform-origin: center; }
+.article-like-count, .article-like-note, .article-like-status { color: var(--muted); font-size: 14px; }
+.article-like-button.is-animating .article-like-heart { animation: like-heart-pop 420ms ease-out; }
+@keyframes like-heart-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.55); }
+  100% { transform: scale(1); }
+}
+
 .footer { border-top: 1px solid var(--line); }
 .footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; color: var(--muted); }
 
@@ -178,4 +192,5 @@ a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,5
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   a.card { transition: none; }
+  .article-like-button.is-animating .article-like-heart { animation: none; }
 }

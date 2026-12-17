@@ -27,6 +27,37 @@ internal static class NewsletterHttp
         return response;
     }
 
+    public static async Task<T?> ReadBodyAsync<T>(
+        HttpRequestData request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var buffer = new byte[8193];
+            var totalRead = 0;
+
+            while (totalRead < buffer.Length)
+            {
+                var bytesRead = await request.Body.ReadAsync(
+                    buffer.AsMemory(totalRead, buffer.Length - totalRead), cancellationToken);
+                if (bytesRead == 0)
+                {
+                    break;
+                }
+
+                totalRead += bytesRead;
+            }
+
+            return totalRead > 8192
+                ? default
+                : JsonSerializer.Deserialize<T>(buffer.AsSpan(0, totalRead), JsonOptions);
+        }
+        catch (JsonException)
+        {
+            return default;
+        }
+    }
+
     private static void AddCorsHeaders(HttpRequestData request, HttpResponseData response)
     {
         if (!request.Headers.TryGetValues("Origin", out var values))

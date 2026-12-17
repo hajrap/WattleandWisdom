@@ -9,6 +9,6 @@
     "BREVO_SENDER_EMAIL": "newsletter@your-verified-domain.example",
     "PUBLIC_SITE_URL": "http://localhost:4280",
     "SUBSCRIBER_HASH_SECRET": "replace-with-at-least-32-random-characters",
-    "ALLOWED_ORIGINS": "http://localhost:4280"
+    "ALLOWED_ORIGINS": "http://localhost:4280,http://localhost:4173,http://127.0.0.1:4173"
   }
 }
