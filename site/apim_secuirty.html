@@ -2,21 +2,93 @@
 <html lang="en-AU">
 
 <head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-T82W5867');</script>
+  <!-- End Google Tag Manager -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Managing and Rotating Credentials in Azure API Management | Wattle &amp; Wisdom</title>
+  <title>Managing APIM Credentials: Key Rotation and Recovery | Wattle &amp; Wisdom</title>
   <meta name="description"
-    content="A practical guide to managing APIM subscription keys, Named Values, Key Vault secrets, backend credentials and secure credential rotation.">
+    content="Learn how to manage Azure API Management (APIM) subscription keys, rotate credentials safely, use Key Vault Named Values and recover a previous key.">
   <meta name="author" content="Hajra Parveen Akhtar">
   <link rel="canonical" href="https://www.wattleandwisdom.com/apim_secuirty.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Wattle &amp; Wisdom">
-  <meta property="og:title" content="Managing and Rotating Credentials in Azure API Management">
+  <meta property="og:title" content="Managing APIM Credentials: Key Rotation and Recovery">
   <meta property="og:description"
-    content="Understand APIM credentials and rotate subscription keys without disrupting applications or integrations.">
+    content="Learn how to manage Azure API Management (APIM) subscription keys, rotate credentials safely, use Key Vault Named Values and recover a previous key.">
   <meta property="og:url" content="https://www.wattleandwisdom.com/apim_secuirty.html">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://www.wattleandwisdom.com/assets/apim-client-flow.png">
+  <meta property="og:image:alt"
+    content="Diagram showing a client application connecting through Azure API Management to an Azure Function.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.wattleandwisdom.com/assets/apim-client-flow.png">
+  <meta name="twitter:image:alt"
+    content="Diagram showing a client application connecting through Azure API Management to an Azure Function.">
   <meta name="theme-color" content="#1F3A32">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Managing APIM Credentials: Key Rotation and Recovery",
+      "description": "Learn how to manage Azure API Management (APIM) subscription keys, rotate credentials safely, use Key Vault Named Values and recover a previous key.",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "image": "https://www.wattleandwisdom.com/assets/apim-client-flow.png",
+      "inLanguage": "en-AU",
+      "articleSection": "Azure Security",
+      "author": {
+        "@type": "Person",
+        "name": "Hajra Parveen Akhtar"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Wattle & Wisdom"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.wattleandwisdom.com/apim_secuirty.html"
+      },
+      "keywords": [
+        "Azure API Management credentials",
+        "APIM subscription key rotation",
+        "APIM key recovery",
+        "Azure Key Vault Named Values",
+        "APIM backend credentials",
+        "Set-AzApiManagementSubscription"
+      ]
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.wattleandwisdom.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Tech Yarns",
+          "item": "https://www.wattleandwisdom.com/#yarns"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Managing APIM Credentials: Key Rotation and Recovery",
+          "item": "https://www.wattleandwisdom.com/apim_secuirty.html"
+        }
+      ]
+    }
+  </script>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +99,10 @@
 </head>
 
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T82W5867"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="article-header">
@@ -51,7 +127,7 @@
     </div>
     <div class="article-main">
       <p class="eyebrow">Tech Yarns · Azure Security</p>
-      <h1 class="article-title">Managing and Rotating Credentials in Azure API Management</h1>
+      <h1 class="article-title">Managing APIM Credentials: Key Rotation and Recovery</h1>
       <p class="article-meta">17 December 2026 · 12 min read</p>
     </div>
   </header>
@@ -253,20 +329,6 @@
         recovery operations.
       </p>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Operation</th><th scope="col">Result</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Regenerate primary key</th><td>Creates a new primary key.</td></tr>
-            <tr><th scope="row">Regenerate secondary key</th><td>Creates a new secondary key.</td></tr>
-            <tr><th scope="row">Set primary key</th><td>Assigns a specified primary key value.</td></tr>
-            <tr><th scope="row">Set secondary key</th><td>Assigns a specified secondary key value.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
       <div class="callout">
         <p><strong>Key distinction:</strong> regenerating a key and restoring a previous key are different
           operations. The Azure portal supports regeneration, while PowerShell provides additional flexibility
@@ -294,7 +356,7 @@
 $primaryKey = Get-Secret -Name "apim-primary-key"
 
 $apimContext = New-AzApiManagementContext `
-  -ResourceGroupName "rg-integration-prod" `
+  -ResourceGroupName "<resource-group-name>" `
   -ServiceName "apim-contoso"
 
 Set-AzApiManagementSubscription `
@@ -330,23 +392,10 @@ Set-AzApiManagementSubscription `
         <li>Increased API response times</li>
       </ul>
       <p>
-        Successful API requests do not necessarily prove that an application is using the replacement subscription
-        key. Standard APIM analytics may identify the subscription used, but they do not necessarily distinguish
-        between primary and secondary keys.
+        Successful requests and standard APIM analytics may not reveal whether the primary or secondary key is in
+        use, so verify migration with application configuration checks, controlled tests, APIM diagnostics, Azure
+        Monitor and application-owner confirmation; never log raw subscription keys.
       </p>
-      <p>To confirm successful migration, combine:</p>
-      <ol>
-        <li>Application configuration checks</li>
-        <li>Controlled API testing</li>
-        <li>APIM diagnostics</li>
-        <li>Azure Monitor</li>
-        <li>Application-owner confirmation</li>
-      </ol>
-      <p>Avoid logging raw subscription keys during troubleshooting.</p>
-      <div class="callout callout-warning">
-        <p>Monitoring confirms that APIs are functioning, but application
-          configuration checks are still required to validate credential migration.</p>
-      </div>
 
       <h2>Final thoughts</h2>
       <p>

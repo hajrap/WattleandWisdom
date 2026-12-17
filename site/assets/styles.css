@@ -66,6 +66,9 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
 .section-head h2 { font-size: 40px; }
 .yarns { padding-top: 80px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.cards[hidden] { display: none; }
+.article-toggle { padding: 12px 0; border: 0; background: transparent; color: var(--green); font: 600 16px var(--sans); cursor: pointer; }
+.article-toggle:hover { color: var(--green-deep); text-decoration: underline; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
 a.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(31,58,50,.08); color: inherit; }
 .tag { align-self: flex-start; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 6px; background: var(--mint); color: var(--green); }

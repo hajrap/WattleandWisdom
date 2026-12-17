@@ -2,6 +2,13 @@
 <html lang="en-AU">
 
 <head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-T82W5867');</script>
+  <!-- End Google Tag Manager -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wattle &amp; Wisdom | Cloud, AI &amp; Integration by Hajra Parveen Akhtar</title>
@@ -63,6 +70,10 @@
 </head>
 
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T82W5867"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="hero">
@@ -106,21 +117,15 @@
           <p class="eyebrow">Tech Yarns</p>
           <h2 id="yarns-title">Latest from the blog</h2>
         </div>
-        <a href="#yarns" style="font-weight:600;padding:12px 0">All articles →</a>
+        <button class="article-toggle" id="toggle-articles" type="button" aria-expanded="false"
+          aria-controls="additional-articles">All articles →</button>
       </div>
-      <!-- TODO: replace each card with a real article: title, one-line summary, date, and link (href). -->
       <div class="cards">
         <a class="card" href="/apim_secuirty.html">
           <span class="tag">Azure Security</span>
-          <h3>Managing and Rotating Credentials in Azure API Management</h3>
+          <h3>Managing APIM Credentials: Key Rotation and Recovery</h3>
           <p>Understand subscription keys, Named Values, Key Vault integration, backend credentials and safe credential rotation.</p>
           <span class="meta">17 December 2026 · 12 min read</span>
-        </a>
-        <a class="card" href="/apim-function-app.html">
-          <span class="tag">Azure Integration</span>
-          <h3>Calling an Azure Function App from APIM inbound policy</h3>
-          <p>Use an APIM send-request policy to call a Function App and merge its response with the original API body.</p>
-          <span class="meta">13 December 2026 · 6 min read</span>
         </a>
         <a class="card" href="/dotnetupdateusinggithubCopilot.html">
           <span class="tag">.NET Modernisation</span>
@@ -133,6 +138,14 @@
           <h3>Power Platform VNet integration</h3>
           <p>Connect supported Power Platform workloads to private Azure services with delegated subnets, enterprise policies, and private endpoints.</p>
           <span class="meta">14 December 2026 · 5 min read</span>
+        </a>
+      </div>
+      <div class="cards" id="additional-articles" hidden>
+        <a class="card" href="/apim-function-app.html">
+          <span class="tag">Azure Integration</span>
+          <h3>Calling an Azure Function App from APIM inbound policy</h3>
+          <p>Use an APIM send-request policy to call a Function App and merge its response with the original API body.</p>
+          <span class="meta">13 December 2026 · 6 min read</span>
         </a>
       </div>
     </section>
