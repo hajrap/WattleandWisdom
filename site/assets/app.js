@@ -115,4 +115,15 @@
 
   var y = document.getElementById("year");
   if (y) y.textContent = new Date().getFullYear();
+
+  var articleToggle = document.getElementById("toggle-articles");
+  var additionalArticles = document.getElementById("additional-articles");
+  if (articleToggle && additionalArticles) {
+    articleToggle.addEventListener("click", function () {
+      var expanded = articleToggle.getAttribute("aria-expanded") === "true";
+      articleToggle.setAttribute("aria-expanded", String(!expanded));
+      additionalArticles.hidden = expanded;
+      articleToggle.textContent = expanded ? "All articles →" : "Show fewer articles ↑";
+    });
+  }
 })();
